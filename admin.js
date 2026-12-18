@@ -1,4 +1,4 @@
-import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=c738f9535f0c';
+import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=3791be278ef7';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
 const legacy='meto.editor.1.'+OWNER+'.'+REPO;
