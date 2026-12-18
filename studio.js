@@ -97,6 +97,16 @@ export function oauthProof(storage,query){
 export function draftKey(value){
  return crypto.subtle.importKey('raw',toBytes(value),'AES-GCM',false,['encrypt','decrypt'])
 }
+export function adConfig({mode,publisher,slot,confirmed}){
+ if(mode==='off')return {mode:'off'};
+ if(!['verify','live'].includes(mode))fail('광고 단계를 확인하세요.');
+ if(typeof publisher!=='string'||!/^(?:ca-)?pub-\d{16}$/.test(publisher))fail('게시자 ID는 pub- 뒤에 숫자 16자리가 있어야 합니다.');
+ if(publisher.startsWith('pub-'))publisher='ca-'+publisher;
+ if(mode==='verify')return {mode,publisher};
+ if(typeof slot!=='string'||!/^\d{10}$/.test(slot))fail('광고 단위 ID는 숫자 10자리입니다.');
+ if(confirmed!==true)fail('사이트 승인과 개인정보 설정 확인이 필요합니다.');
+ return {mode,publisher,slot,confirmed:true}
+}
 export function github(token){
  const ctrl=new AbortController();
  async function request(path,method='GET',body){
@@ -166,6 +176,23 @@ export function github(token){
    if(ref.object.sha!==commit.sha)fail('저장 결과를 확인하려면 새로 고침이 필요합니다.');
    return {updated,rows}
  }
- return {login,snapshot,read,save,close(){ctrl.abort();token=''}}
+ let advertising;
+ async function readAds(){
+   const item=await request(repo+'/contents/reader/ads.json?ref=main');
+   advertising=shaOf(item.sha);
+   return adConfig(JSON.parse(dec.decode(toBytes(item.content))))
+ }
+ async function writeAds(input){
+   const cfg=adConfig(input);
+   const sha=shaOf(advertising);
+   await login();
+   const result=await request(repo+'/contents/reader/ads.json','PUT',{
+     message:'Update public AdSense settings ('+cfg.mode+')',branch:'main',sha,
+     content:to64(enc.encode(JSON.stringify(cfg,null,2)+'\n'))
+   });
+   advertising=shaOf(result.content.sha);
+   return cfg
+ }
+ return {login,snapshot,read,save,readAds,writeAds,close(){ctrl.abort();token=''}}
 }
 

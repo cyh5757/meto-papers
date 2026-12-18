@@ -73,3 +73,20 @@ footer a:first-child{font:700 18px var(--serif);color:var(--ink)}
 .mast{position:relative}.admin-link{display:inline-flex;align-items:center;gap:6px;position:absolute;right:0;font-size:14px;color:var(--muted);text-decoration:none;min-height:42px}
 @media(max-width:590px){.mast{justify-content:flex-start}.admin-link{font-size:13px;gap:4px}.wordmark{font-size:clamp(25px,7.8vw,33px)}}
 
+.paper-page{max-width:914px}
+.paper-main{max-width:735px;margin:44px auto 58px}
+.paper-heading{margin:30px 0;padding-bottom:21px;border-bottom:1px solid var(--rule)}
+.paper-main h1{font-size:clamp(25px,4vw,36px);line-height:1.45;letter-spacing:-.055em;margin:8px 0}
+.paper-main .back,.entry-actions{font-size:14px}
+.paper-main .article{overflow-wrap:anywhere}
+.sponsor{text-align:center;clear:both;border-top:1px solid var(--rule);margin:16px auto 40px;padding-top:25px;min-height:145px}
+.sponsor small{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+.entry-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.article-open{display:inline-block;margin:0 0 18px;font-size:14px;font-weight:600}
+.entry h3.with-post{display:flex;align-items:center;gap:16px}
+.post-title{flex:1;display:block;text-decoration:none;color:var(--ink);padding:20px 0}
+.with-post .entry-toggle{width:42px;justify-content:center;align-self:stretch}
+.with-post .mark{padding:0}
+.catalog{padding-left:1.2em}
+@media(max-width:600px){.paper-main{margin:24px 0 36px}.paper-heading{margin:22px 0}.entry h3.with-post{gap:6px}.with-post .entry-toggle{width:36px}.post-title{padding:15px 0}footer a{font-size:13px}}
+

@@ -95,4 +95,15 @@ dialog h2{font-size:22px}dialog p{margin:14px 0 23px}dialog form{justify-content
  #status{bottom:5px;font-size:14px}
 }
 @media(max-width:410px){.top-right a{display:none}.pagehead{flex-wrap:wrap;gap:6px}.how{padding:12px}.editbar .badge{font-size:11px;padding:2px 5px}.editbar .pair button{padding:6px}.group{padding:3px}.wordmark{font-size:24px}}
+#adBox{width:min(490px,93vw);max-height:90dvh;overflow:auto}
+#adBox .hint{margin:12px 0 16px}
+#adBox .fine{margin:6px 0 10px}
+#adBox .verify-ad{display:flex;align-items:flex-start;gap:8px;line-height:1.55;font-weight:500}
+#adSave{min-width:120px}
+#adactions{gap:12px}
+#adactions button{white-space:nowrap}
+#adactions button:first-child{color:var(--jade)}
+#adConfirm{flex-shrink:0}
+#adError{font-size:14px;color:#913a1e;min-height:1em;margin:8px 0 10px}
+@media(max-width:550px){.pagehead{flex-wrap:wrap;gap:12px}#adactions{width:100%;justify-content:flex-end}#adactions button:first-child{margin-right:auto}}
 

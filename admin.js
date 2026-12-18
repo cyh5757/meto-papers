@@ -1,4 +1,4 @@
-import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=032278a24f6d';
+import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=c738f9535f0c';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
 const legacy='meto.editor.1.'+OWNER+'.'+REPO;
@@ -76,7 +76,7 @@ function requestError(e){
 }
 function setBusy(v){
  busy=v;
- for(const el of all('#signIn,#reauth,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
+ for(const el of all('#signIn,#adSettings,#adSave,#adCancel,#adMode,#adConfirm,#publisher,#slot,#reauth,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
  $('group').disabled=v||!!doc?.sha
 }
 function queueBackup(){
@@ -236,6 +236,41 @@ function showLibrary(){
  const sel=$('sub').value;rebuildTopics();$('sub').value=sel;
  updateList();switchView('library');window.scrollTo(0,scrollPos)
 }
+function adControls(){
+ const mode=$('adMode').value;
+ $('pubGroup').hidden=mode==='off';$('slotGroup').hidden=mode!=='live';
+ $('adHelp').textContent={
+  off:'광고와 심사용 게시자 정보를 내립니다. 광고를 요청하거나 빈 광고 공간을 남기지 않습니다.',
+  verify:'홈과 공개 글에 사이트 확인 메타 태그를 넣고 /ads.txt를 발행합니다. 이 단계에서는 광고를 요청하지 않습니다.',
+  live:'공개 글의 개별 페이지 하단에 광고 한 개를 배치합니다. 글 목록과 편집실에는 표시하지 않습니다.'
+ }[mode];$('adError').textContent='';$('adConfirm').checked=false
+}
+$('adMode').onchange=adControls;
+$('publisher').oninput=$('slot').oninput=()=>{$('adConfirm').checked=false};
+$('adSettings').onclick=async()=>{
+ if(!client||busy)return;
+ setBusy(true);
+ try{
+   const cfg=await client.readAds();
+   $('adMode').value=cfg.mode;$('publisher').value=cfg.publisher||'';$('slot').value=cfg.slot||'';
+   adControls();$('adBox').showModal()
+ }catch(e){requestError(e)}finally{setBusy(false)}
+};
+$('adCancel').onclick=()=>{if(!busy)$('adBox').close()};
+$('adBox').oncancel=e=>{if(busy)e.preventDefault()};
+$('adSave').onclick=async()=>{
+ if(!client||busy)return;
+ const input={mode:$('adMode').value,publisher:$('publisher').value.trim(),slot:$('slot').value.trim(),confirmed:$('adConfirm').checked};
+ setBusy(true);
+ try{
+  await client.writeAds(input);
+  $('adBox').close();notify('광고 설정을 저장했습니다. 자동 배포가 끝나면 적용됩니다.')
+ }catch(e){
+  if(e.expired){$('adBox').close();requestError(e)}
+  else $('adError').textContent=e.message
+ }finally{setBusy(false)}
+};
+
 $('find').oninput=updateList;$('order').onchange=updateList;$('sub').onchange=updateList;
 $('refresh').onclick=async()=>{
  if(busy)return;setBusy(true);

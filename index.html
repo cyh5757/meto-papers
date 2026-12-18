@@ -1,65 +1,10 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="논문의 주장과 근거, 직접 구현한 실험을 연결해 읽는 AI 연구 기록.">
-<meta name="theme-color" content="#fcfcf9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' https:; style-src 'self'; script-src 'self'">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=032278a24f6d">
-<title>METO Papers</title>
-<script defer src="reader.js?v=032278a24f6d"></script>
-</head>
-<body>
-<a class="skip" href="#list">본문으로</a>
-<header>
-  <div class="mast"><a href="./" class="wordmark"><img width="32" height="32" src="icon.svg" alt="">METO Papers</a><a href="admin.html" class="admin-link"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="1.5"/><path d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2M8 10v3"/></svg>관리자</a></div>
-  <nav aria-label="분류">
-    <button data-cat="all" aria-pressed="true">전체 글</button>
-    <button data-cat="review" aria-pressed="false">논문 리뷰</button>
-    <button data-cat="scratch" aria-pressed="false">From Scratch</button>
-    <button data-cat="labs" aria-pressed="false">연구실 노트</button>
-  </nav>
-</header>
-<main>
- <div class="intro">
-   <div><h1>논문에서 실험까지</h1>
-   <p>논문 한 편에서 질문 하나를 고릅니다.<br>저자의 근거를 따라 읽고, 직접 구현하며 어디까지 설명할 수 있는지 살핍니다.</p></div>
-   <svg class="figure" aria-hidden="true" viewBox="0 0 312 88">
-    <defs>
-     <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><path stroke="#abbfb7" stroke-width=".9" fill="none" d="M10 0H0V10"/></pattern>
-     <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#abc5b9"/></pattern>
-    </defs>
-    <g fill="none" stroke="#33665d"><rect x="10" y="10" width="60" height="60" fill="url(#mesh)"/>
-    <path fill="#98b9a9" stroke="none" d="M20 20h30v10H20zM40 30h10v30H40zM30 40h10v10H30zM50 50h10v10H50z"/>
-    <rect x="30" y="30" width="30" height="30" stroke-width="2"/><rect x="40" y="40" width="10" height="10" fill="#d6a74c" stroke="none"/>
-    <path d="M78 40H99m-5-5 5 5-5 5m99-5h21m-5-5 5 5-5 5"/>
-    <g stroke="#86a99d"><path d="M111 18 146 9 181 27 146 77 111 68 146 32 111 18 146 54 181 27M111 43 146 9 181 58 146 32 181 27M111 68 146 54 181 58 146 77 111 43 146 32"/></g>
-    <path d="M111 43 146 54 181 27" stroke-width="2.3"/>
-    <g fill="#fcfcf9"><circle cx="111" cy="18" r="4"/><circle cx="111" cy="43" r="4" fill="#116150"/><circle cx="111" cy="68" r="4"/><circle cx="146" cy="9" r="4"/><circle cx="146" cy="32" r="4"/><circle cx="146" cy="54" r="5" fill="#d6a74c"/><circle cx="146" cy="77" r="4"/><circle cx="181" cy="27" r="4" fill="#116150"/><circle cx="181" cy="58" r="4"/></g>
-    <rect x="226" y="10" width="76" height="61" fill="url(#dots)" stroke="none"/>
-    <path d="M226 8V71H305"/><path d="M226 62C251 61 241 35 262 35S279 15 301 15" stroke="#106150" stroke-width="2.4"/><path d="M226 62Q256 40 275 47T301 42" stroke-dasharray="4 3"/><circle cx="301" cy="15" r="4" fill="#d6a74c"/></g>
-   </svg>
- </div>
- <div class="reader">
- <aside>
-  <label for="query">기록 검색</label>
-  <div class="search"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="6.3"/><path d="m14 14 6 6"/></svg><input id="query" type="search" placeholder="제목, 본문, 주제" autocomplete="off"></div>
-  <div id="calendar">
-   <div class="months"><button id="prev" aria-label="이전 달">‹</button><strong id="month"></strong><button id="next" aria-label="다음 달">›</button></div>
-   <div id="days" class="days"></div>
-   <div class="calendar-links"><button id="recent">최신 글</button><button id="monthly">이달의 글</button></div>
-  </div>
-  <div id="topics"></div>
- </aside>
- <section class="reading" aria-label="글 목록">
-  <div class="index"><h2 id="heading">기록 보관함</h2><span id="count" aria-live="polite"></span></div>
-  <div id="list"><p>기록을 불러오는 중입니다.</p></div>
-  <p id="notice" role="status"></p>
- </section>
- </div>
-</main>
-<footer><a href="./">METO Papers</a><a href="#top">맨 위로 ↑</a></footer>
-</body>
-</html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://meto-papers.pages.dev/">
+<link rel="stylesheet" href="style.css"><title>METO Papers</title>
+<script src="reader.js" defer></script></head><body>
+<main class="paper-main"><h1>METO Papers</h1><a href="https://meto-papers.pages.dev/">새 블로그에서 읽기 →</a></main>
+</body></html>
