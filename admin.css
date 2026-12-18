@@ -107,3 +107,69 @@ dialog h2{font-size:22px}dialog p{margin:14px 0 23px}dialog form{justify-content
 #adError{font-size:14px;color:#913a1e;min-height:1em;margin:8px 0 10px}
 @media(max-width:550px){.pagehead{flex-wrap:wrap;gap:12px}#adactions{width:100%;justify-content:flex-end}#adactions button:first-child{margin-right:auto}}
 
+
+#showStats{display:inline-flex;align-items:center;gap:5px}
+#statistics{font-variant-numeric:tabular-nums}
+#statistics .pagehead{padding:13px 0 8px;align-items:flex-end}
+#statsBack{font-size:13px;min-height:32px;color:var(--jade)}
+#statistics h2{font-size:20px}
+.periods{display:flex;gap:3px;border:1px solid var(--rule);border-radius:6px;padding:3px}
+.periods button{min-height:33px;padding:4px 13px;border-radius:3px;white-space:nowrap;color:var(--muted)}
+.periods button[aria-pressed=true]{background:var(--jade);color:white;text-decoration:none}
+#statsReload{border-color:var(--rule)}
+.statInfo{color:var(--muted);font-size:13px;flex-wrap:wrap;gap:0 10px;min-height:28px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 0;padding:22px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.metrics>div+div{padding-left:clamp(15px,3vw,38px);border-left:1px solid var(--rule)}
+.metrics dt{font-size:14px;font-weight:600;color:#435951}
+.metrics dd{font-size:clamp(28px,3.2vw,38px);font-weight:700;margin:5px 0;letter-spacing:-.04em;line-height:1.24}
+.metrics>div:first-child dd{color:var(--jade)}
+.metrics dd span{font-size:15px;font-weight:500;margin-left:4px}
+.metrics small{display:block}
+.statTitle{margin:25px 0 12px}
+.legend{display:flex;gap:16px;font-size:13px;color:#384c46}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span::before{content:"";width:10px;height:10px;background:#287563;border-radius:2px}
+.legend span+span::before{background:#b86b17;width:15px;height:3px}
+.plotWrap{overflow-x:auto}
+#trendPlot{min-width:360px}
+#trendPlot svg{display:block}
+#trendPlot text{font-size:12px;fill:var(--muted)}
+#trendPlot .hit{fill:transparent;cursor:crosshair}
+#trendPlot .hit.chosen{fill:#2875630e}
+#trendPlot .hit:focus-visible{outline:1px solid var(--jade);outline-offset:-1px}
+#trendPoint{text-align:right;color:#365850;padding-right:4px}
+.statRanks{display:grid;grid-template-columns:1.16fr 1fr;gap:38px;margin-bottom:26px}
+.statRanks section{min-width:0}
+.statRanks .statTitle{padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:0}
+.statEmpty{text-align:center;font-size:14px;padding:25px 8px;background:#f3f6f2;margin:12px 0}
+.ranking{margin:0;padding:0;font-size:14px}
+.ranking li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.ranking:not(.showAll) li:nth-child(n+6){display:none}
+.ranking a{text-decoration:none;color:var(--ink);line-height:1.6}
+.ranking strong{text-align:right;font-size:15px;white-space:nowrap}
+.ranking strong small{display:inline-block;margin-left:8px;font-weight:400;min-width:49px}
+.ranking progress{display:block;appearance:none;border:none;border-radius:2px;height:5px;width:100%;margin-top:6px;background:#e6ece6;accent-color:var(--jade)}
+.ranking progress::-webkit-progress-bar{background:#e6ece6;border-radius:2px}
+.ranking progress::-webkit-progress-value{background:var(--jade);border-radius:2px}
+.statMore{display:block;margin:6px auto;color:var(--jade)}
+.statHelp,.statLinks{padding:16px 0;border-top:1px solid var(--rule);font-size:14px}
+.statHelp summary{font-size:14px}
+.statHelp p{margin:8px 0}
+.statLinks{display:flex;gap:8px 22px;flex-wrap:wrap}
+.statLinks a{text-decoration:none}
+@media(max-width:700px){
+ #statistics .pagehead{flex-wrap:wrap;gap:12px}
+ #statistics .pagehead .pair{width:100%;gap:4px}
+ .periods button{padding:4px 8px}
+ .statRanks{display:block}
+ .metrics{grid-template-columns:1fr 1fr;row-gap:18px;padding:16px 0}
+ .metrics>div:nth-child(3){border:0;padding-left:0}
+ .metrics small,.legend,.statInfo{font-size:12px}
+ .metrics dd{margin:3px 0}
+ .statLinks strong{width:100%}
+ #statistics h2{font-size:18px}
+ .legend{gap:9px}
+ #adactions{gap:8px;flex-wrap:wrap}
+}
+@media(max-width:370px){#adactions button{font-size:12px}#adactions .primary{padding:6px}#showStats svg{display:none}.periods button{padding:4px 6px}}
+

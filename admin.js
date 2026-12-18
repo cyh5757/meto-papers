@@ -1,4 +1,4 @@
-import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=3791be278ef7';
+import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=ebee1defe492';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
 const legacy='meto.editor.1.'+OWNER+'.'+REPO;
@@ -6,9 +6,9 @@ const previousVault='meto.editor.2.'+OWNER+'.'+REPO;
 const vault='meto.editor.3.'+OWNER+'.'+REPO;
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 const switchView=id=>{
- for(const page of ['login','library','editor'])$(page).hidden=page!==id;
+ for(const page of ['login','library','editor','statistics'])$(page).hidden=page!==id;
  $('lock').hidden=id==='login';
- document.title=({login:'관리자 로그인',library:'글 관리',editor:'글 편집'})[id]+' | METO Papers';
+ document.title=({login:'관리자 로그인',library:'글 관리',editor:'글 편집',statistics:'방문 통계'})[id]+' | METO Papers';
  window.scrollTo(0,0)
 };
 let client=null,rows=[],doc=null,busy=false,dirty=false,activeCat='all',filter='all',mode='write',lastTimer,posting=false,sessionKey=null,epoch=0,cacheTimer,lastTouch=Date.now(),scrollPos=0;
@@ -76,7 +76,7 @@ function requestError(e){
 }
 function setBusy(v){
  busy=v;
- for(const el of all('#signIn,#adSettings,#adSave,#adCancel,#adMode,#adConfirm,#publisher,#slot,#reauth,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
+ for(const el of all('#signIn,#showStats,#adSettings,#adSave,#adCancel,#adMode,#adConfirm,#publisher,#slot,#reauth,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
  $('group').disabled=v||!!doc?.sha
 }
 function queueBackup(){
@@ -167,7 +167,7 @@ async function startLogin(){
    api=github(ticket.access);await api.login();
    loginMessage('비공개 원고 목록을 불러오고 있습니다.',true);
    const result=await api.snapshot();
-   sessionKey=key;client=api;rows=result.rows;
+   statsGrant=ticket.statsGrant||'';sessionKey=key;client=api;rows=result.rows;
    lastTouch=Date.now();showLibrary();
    setTimeout(()=>{if(client===api)$('reauth').hidden=false},Math.max(1,ticket.expires-90)*1000)
  }catch(e){
@@ -183,6 +183,7 @@ async function discard(){
  dirty=false;clearBackup();return true
 }
 function lock(){
+ statsGrant='';sequence++;
  client?.close();client=null;sessionKey=null;doc=null;rows=[];dirty=false;
  epoch++;clearTimeout(cacheTimer);notify();
  // Reload to clear editor history, detached DOM nodes and unlocked in-memory keys.
@@ -236,6 +237,136 @@ function showLibrary(){
  const sel=$('sub').value;rebuildTopics();$('sub').value=sel;
  updateList();switchView('library');window.scrollTo(0,scrollPos)
 }
+// Keep the signed read grant only in this tab. It cannot read or change manuscripts.
+let statsGrant='',period=7,sequence=0,series=[];
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const shortDate=d=>d.slice(5).replace('-','.');
+function trend(){
+ const area=$('trendPlot');
+ if(!$('statistics').offsetWidth||!area.clientWidth||!series.length)return;
+ const w=area.clientWidth,h=201,margin=42,step=(w-margin-6)/series.length,top=14,bottom=h-28;
+ const ceiling=Math.max(2,Math.ceil(Math.max(...series.map(d=>d.views))/2)*2);
+ const ticks=ceiling>6?4:2;
+ const unit=Math.ceil(ceiling/ticks),scale=ticks*unit;
+ const y=n=>bottom-(bottom-top)*n/scale,x=i=>margin+step*(i+.5);
+ const shape=(tag,attrs,text)=>{
+   const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
+   if(text!==undefined)n.textContent=text;
+   return n
+ };
+ const svg=shape('svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'group','aria-label':'날짜별 방문자와 전체 조회수'});
+ for(let i=0;i<=ticks;i++){
+   const n=unit*i;
+   svg.append(shape('line',{x1:margin,x2:w-6,y1:y(n),y2:y(n),stroke:i?'#dfe6e0':'#aabdb4','stroke-dasharray':i?'3 4':'none'}),
+     shape('text',{x:margin-9,y:y(n)+4,'text-anchor':'end'},n<10000?fmt(n):fmt(n/10000)+'만'))
+ }
+ const dots=[],targets=[],bw=Math.min(48,step*.52),gap=Math.ceil(49/step);
+ const line=series.map((r,i)=>x(i)+','+y(r.views)).join(' ');
+ series.forEach((r,i)=>{
+   const mid=x(i),bar=y(r.visitors),end=i===series.length-1;
+   svg.append(shape('rect',{x:mid-bw/2,y:bar,width:bw,height:bottom-bar,fill:'#287563',rx:Math.min(3,bw/5)}));
+   if(end||((series.length-1-i)%gap===0))svg.append(shape('text',{x:Math.min(w-22,mid),y:h-6,'text-anchor':'middle'},shortDate(r.day)));
+   if(series.length<=30||r.views)dots.push(shape('circle',{cx:mid,cy:y(r.views),r:series.length>30?2.2:3.9,stroke:'#b86b17','stroke-width':2,fill:'#fffdf8'}));
+   const info=r.day.replaceAll('-','.')+'　 방문자 '+fmt(r.visitors)+'명　 조회수 '+fmt(r.views)+'회';
+   const hit=shape('rect',{x:mid-step/2,y:0,width:step,height:bottom+5,class:'hit',tabindex:end?'0':'-1',role:'button','aria-label':info});
+   const choose=()=>{
+     const old=svg.querySelector('.chosen');
+     if(old){old.classList.remove('chosen');old.setAttribute('tabindex','-1')}
+     hit.classList.add('chosen');hit.setAttribute('tabindex','0');$('trendPoint').textContent=info
+   };
+   hit.onpointerenter=hit.onclick=hit.onfocus=choose;
+   hit.onkeydown=e=>{
+     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+       e.preventDefault();targets[i+(e.key==='ArrowRight'?1:-1)]?.focus()
+     }
+   };
+   targets.push(hit)
+ });
+ svg.append(shape('polyline',{points:line,fill:'none',stroke:'#b86b17','stroke-width':2,'stroke-linejoin':'round'}),...dots,...targets);
+ area.replaceChildren(svg);targets.at(-1).onfocus()
+}
+new ResizeObserver(trend).observe($('trendPlot'));
+const sourceName=name=>({
+ 'naver.com':'네이버','naver.me':'네이버 공유','google.com':'Google','google.co.kr':'Google 한국',
+ 'daum.net':'다음','bing.com':'Bing','youtube.com':'YouTube','github.com':'GitHub','x.com':'X',
+ 'instagram.com':'Instagram','facebook.com':'Facebook','kakao.com':'카카오','chatgpt.com':'ChatGPT',
+ 't.co':'X 공유',direct:'직접 방문 · 출처 없음',other:'기타',remainder:'그 외 유입처'
+})[name]||name;
+function ranked(id,items,blank,total=0){
+ const box=$(id);
+ box.replaceChildren();
+ if(!items.length){box.append(make('p',blank,'statEmpty'));return}
+ const more=make('button','모두 보기 ('+items.length+')','statMore');
+ const list=make('ol',undefined,'ranking');
+ for(const [i,item] of items.entries()){
+   const li=make('li'),title=make(item.link?'a':'span',item.name);
+   if(item.link){title.href=item.link;title.target='_blank';title.rel='noreferrer'}
+   const value=make('strong',fmt(item.count)+'회');
+   if(total){
+     value.append(make('small',(item.count*100/total).toFixed(1)+'%'));
+     const bar=make('progress');bar.max=total;bar.value=item.count;bar.setAttribute('aria-hidden','true');
+     title.append(bar)
+   }
+   li.append(make('small',String(i+1).padStart(2,'0')),title,value);list.append(li)
+ }
+ box.append(list);
+ if(items.length>5){
+   more.onclick=()=>{const open=list.classList.toggle('showAll');more.textContent=open?'접기':'모두 보기 ('+items.length+')';more.setAttribute('aria-expanded',open)};
+   box.append(more)
+ }
+}
+function showReport(data){
+ const map=new Map(data.daily.map(d=>[d.day,d]));
+ series=Array.from({length:data.days},(_,i)=>{
+   const day=new Date(Date.parse(data.start)+86400000*i).toISOString().slice(0,10);
+   return map.get(day)||{day,views:0,visitors:0,reads:0}
+ });
+ const stats=(id,value,unit)=>$(id).replaceChildren(document.createTextNode(fmt(value)),make('span',unit));
+ stats('statToday',series.at(-1).visitors,'명');
+ $('statYesterday').textContent='어제 '+fmt(map.get(data.yesterday)?.visitors||0)+'명';
+ stats('statVisitors',data.unique,'명');
+ stats('statViews',series.reduce((n,r)=>n+r.views,0),'회');
+ stats('statReads',series.reduce((n,r)=>n+r.reads,0),'회');
+ $('statPosts').textContent='조회된 글 '+data.articles.length+'편';
+ const hits=new Map(data.articles.map(x=>[x.page,x.views]));
+ const articles=rows.filter(r=>r.status==='public').map(r=>{
+   const slug=r.path.slice('posts/'.length,-3).replace('/','-');
+   return {name:r.title,count:hits.get(slug)||0,link:'https://meto-papers.pages.dev/read/'+slug+'/'}
+ }).sort((a,b)=>b.count-a.count);
+ $('statPublished').textContent='공개 글 '+articles.length+'편';
+ ranked('topPosts',articles,'첫 글을 공개하면 여기에 글별 조회수가 표시됩니다.');
+ ranked('topSources',data.sources.map(x=>({name:sourceName(x.source),count:x.hits})),'이 기간에 집계된 외부 유입이나 직접 방문이 없습니다.',data.sources.reduce((n,r)=>n+r.hits,0));
+ $('statRange').textContent=(data.start===data.today?data.today:data.start+' – '+data.today).replaceAll('-','.')+' · 한국 시간';
+ $('statMsg').textContent=new Date(data.asOf).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'})+' 기준';
+ $('statBody').hidden=false;trend();$('plotWrap').scrollLeft=$('plotWrap').scrollWidth
+}
+async function loadReport(){
+ const current=++sequence;
+ $('statBody').hidden=true;$('statRange').textContent='';$('statMsg').textContent='방문 통계를 불러오는 중입니다.';
+ for(const el of all('[data-period]'))el.setAttribute('aria-pressed',Number(el.dataset.period)===period);
+ try{
+   if(!statsGrant)throw Error('login');
+   const res=await fetch('https://meto-papers-auth.cyh8781.workers.dev/stats',{
+     method:'POST',body:new URLSearchParams({grant:statsGrant,days:period}),credentials:'omit',redirect:'error',
+     referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(15000)
+   });
+   if(res.status===401||res.status===403)throw Error('login');
+   if(!res.ok)throw Error('service');
+   const data=await res.json();
+   if(current===sequence)showReport(data)
+ }catch(e){
+   if(current!==sequence)return;
+   if(e.message==='login'){
+     $('reauth').hidden=false;$('statMsg').textContent='통계를 보려면 GitHub로 다시 로그인하세요.'
+   }else $('statMsg').textContent='통계를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'
+ }
+}
+$('showStats').onclick=()=>{scrollPos=window.scrollY;switchView('statistics');loadReport()};
+$('statsBack').onclick=()=>{sequence++;showLibrary()};
+$('statsReload').onclick=loadReport;
+for(const el of all('[data-period]'))el.onclick=()=>{period=Number(el.dataset.period);loadReport()};
+
 function adControls(){
  const mode=$('adMode').value;
  $('pubGroup').hidden=mode==='off';$('slotGroup').hidden=mode!=='live';
