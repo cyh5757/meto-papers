@@ -1,8 +1,9 @@
-import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=9beac1ceffc5';
+import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=032278a24f6d';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
 const legacy='meto.editor.1.'+OWNER+'.'+REPO;
-const vault='meto.editor.2.'+OWNER+'.'+REPO;
+const previousVault='meto.editor.2.'+OWNER+'.'+REPO;
+const vault='meto.editor.3.'+OWNER+'.'+REPO;
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 const switchView=id=>{
  for(const page of ['login','library','editor'])$(page).hidden=page!==id;
@@ -94,7 +95,11 @@ function clearBackup(){
 }
 async function resume(){
  const packet=readingLocal(vault+'.draft');
- if(!sessionKey||!packet)return;
+ if(!sessionKey)return;
+ if(!packet){
+   if(readingLocal(previousVault+'.draft'))notify('이전 로그인 서버에서 만든 기기 임시본은 따로 보관했습니다. 이전 편집 탭이 열려 있다면 그 탭에서 비공개로 저장해 주세요.',true);
+   return
+ }
  let old;
  try{old=JSON.parse(await unseal(sessionKey,packet,'draft'))}catch{notify('이전 임시본의 잠금을 풀 수 없습니다.',true);return}
  if(!await ask('저장하지 않은 글이 있습니다', (old.title||'제목 없는 원고')+' — 이 브라우저의 임시본을 복원할까요? 취소하면 임시본만 지웁니다.','복원')){clearBackup();return}
@@ -132,7 +137,7 @@ async function restorePreviousDraft(){
 async function exchange(body){
  let res,ticket;
  try{
-   res=await fetch('https://meto-papers-auth-cyh5757.metricflask64.chatgpt.site/exchange',{
+   res=await fetch('https://meto-papers-auth.cyh8781.workers.dev/exchange',{
      method:'POST',body,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
      signal:AbortSignal.timeout(45000)
    });
