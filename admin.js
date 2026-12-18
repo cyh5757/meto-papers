@@ -1,4 +1,4 @@
-import {categories,topics,parseFile,serialize,fresh,github,passwordKey,randomSalt,seal,unseal,OWNER,REPO} from './studio.js';
+import {categories,topics,parseFile,serialize,fresh,github,passwordKey,randomSalt,seal,unseal,OWNER,REPO} from './studio.js?v=28e80b4b4dd3';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
 const vault='meto.editor.1.'+OWNER+'.'+REPO;
