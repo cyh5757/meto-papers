@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<title>관리자 로그인 | METO Papers</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<script defer src="markdown-it.min.js"></script>
+<script type="module" src="admin.js"></script>
+</head>
+<body>
+<header class="top">
+ <a class="wordmark" href="./"><img src="icon.svg" width="25" height="25" alt="">METO Papers</a>
+ <div class="top-right"><a href="./" target="_blank" rel="noopener noreferrer">블로그 보기 ↗</a><button id="lock" hidden>로그아웃</button></div>
+</header>
+<noscript>관리자 편집기를 사용하려면 JavaScript를 켜 주세요.</noscript>
+<main>
+<section id="login" hidden>
+ <div class="lockup"><svg viewBox="0 0 38 38" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 16h24v18H7zM12 16V11a7 7 0 0 1 14 0v5M19 23v5"/><circle cx="19" cy="23" r="1.5"/></svg></div>
+ <h1>관리자 로그인</h1>
+ <p id="explain"></p>
+ <form id="connect" hidden autocomplete="off">
+  <div class="how">
+   <strong>처음 사용하는 기기에서 한 번만 연결하세요.</strong>
+   <ol>
+    <li><a id="getToken" target="_blank" rel="noopener noreferrer">GitHub에서 전용 토큰 만들기 ↗</a></li>
+    <li><b>Only select repositories</b>에서 <code>meto-papers-studio</code> 하나만 선택합니다.</li>
+    <li><b>Contents</b>가 <b>Read and write</b>인지 확인하고 <b>Generate token</b>을 누릅니다. 나머지는 기본값으로 둡니다.</li>
+   </ol>
+  </div>
+  <label for="token">편집실 전용 토큰</label>
+  <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none" required>
+  <p class="fine">토큰은 GitHub API로만 전송합니다. 채팅이나 원고에는 넣지 마세요. 기본 유효 기간은 90일이며 만료되면 다시 연결합니다.</p>
+  <label class="tick"><input type="checkbox" id="remember" checked>내 기기에 암호화해 보관하기</label>
+  <div id="passFields">
+   <label for="pass1">이 브라우저에서 쓸 새 비밀번호</label>
+   <input id="pass1" type="password" minlength="12" autocomplete="new-password" placeholder="12자 이상, GitHub 비밀번호와 다르게" required>
+   <label for="pass2">비밀번호 확인</label>
+   <input id="pass2" type="password" autocomplete="new-password" required>
+  </div>
+  <p class="fine" id="deviceNote"></p>
+  <button class="primary wide" type="submit" id="start">연결하고 로그인</button>
+  <button id="cancelConnect" type="button" hidden>비밀번호로 돌아가기</button>
+ </form>
+ <form id="unlock" hidden>
+  <input type="text" name="username" value="cyh5757" autocomplete="username" hidden>
+  <label for="password">편집실 비밀번호</label>
+  <input type="password" id="password" required autocomplete="current-password">
+  <button class="primary wide" type="submit">로그인</button>
+  <div class="pair"><button id="replace" type="button">기기 다시 연결</button><button id="forget" type="button">이 기기 등록 해제</button></div>
+ </form>
+ <p id="loginMsg" role="alert"></p>
+</section>
+<section id="library" hidden>
+ <div class="pagehead">
+  <div><h1>글 관리</h1><p id="totals"></p></div>
+  <div class="pair"><button id="refresh">새로고침</button><button id="new" class="primary">＋ 글쓰기</button></div>
+ </div>
+ <div class="layout">
+  <aside>
+   <label for="find">원고 검색</label>
+   <input type="search" id="find" placeholder="제목, 모델, 연구실" autocomplete="off">
+   <div id="groups"></div>
+   <label for="sub">세부 주제</label>
+   <select id="sub"></select>
+  </aside>
+  <div>
+   <div class="listbar">
+    <div id="filters"><button data-state="all">전체</button><button data-state="private">비공개</button><button data-state="public">공개</button></div>
+    <select id="order" aria-label="정렬"><option value="index">연재 순서</option><option value="saved">저장 순서</option><option value="body">본문 있는 글 먼저</option></select>
+   </div>
+   <div id="rows"></div>
+  </div>
+ </div>
+</section>
+<section id="editor" hidden>
+ <div class="editbar">
+  <div class="pair"><button id="back">‹ 글 목록</button><span id="visibility" class="badge"></span></div>
+  <div class="pair"><button id="save" class="secondary">비공개 저장</button><button id="publish" class="primary">공개하기</button></div>
+ </div>
+ <div class="metadata">
+  <select id="group" aria-label="카테고리"></select>
+  <input id="topic" list="topicList" aria-label="세부 주제" placeholder="세부 주제" maxlength="90">
+  <datalist id="topicList"></datalist>
+ </div>
+ <textarea id="title" rows="1" wrap="soft" placeholder="글 제목을 입력하세요" aria-label="제목" maxlength="300"></textarea>
+ <div class="edit-tabs">
+  <div><button data-mode="write">본문 작성</button><button data-mode="preview">미리보기</button><button data-mode="notes">비공개 메모</button></div>
+  <small id="savedState" role="status"></small>
+ </div>
+ <div id="writing">
+  <div id="toolbar" aria-label="마크다운 서식">
+    <button data-format="h" title="소제목">소제목</button><button data-format="b" title="강조"><strong>굵게</strong></button>
+    <button data-format="list">목록</button><button data-format="quote">인용</button>
+    <button data-format="link">링크</button><button data-format="img">이미지 주소</button><button data-format="code">코드</button><button data-format="table">표</button>
+  </div>
+  <textarea id="body" class="sheet" aria-label="발행 본문" placeholder="이곳에 글을 작성하세요. 독자에게 보여 줄 내용만 넣어 주세요."></textarea>
+  <div class="pair fine"><span>마크다운 지원　·　Ctrl / ⌘ + S로 저장</span><span id="length"></span></div>
+ </div>
+ <div id="memo" hidden>
+  <p class="hint">이 메모는 비공개입니다. 공개할 글에 필요한 내용은 본문에 따로 옮겨 주세요.</p>
+  <details id="source" open><summary>읽기 자료와 작성 계획</summary><div id="notePreview" class="article"></div></details>
+  <label for="notes">메모 편집</label><textarea id="notes" class="sheet" placeholder="개인 메모, 실험 조건, 나중에 확인할 내용"></textarea>
+ </div>
+ <div id="preview" hidden><div id="rendered" class="article"></div><p class="fine">외부 이미지는 미리보기에서 주소로 표시합니다. 발행 후에는 원본 이미지가 표시됩니다.</p></div>
+</section>
+<p id="status" role="alert" hidden></p>
+</main>
+<dialog id="confirmBox">
+ <h2 id="askTitle"></h2><p id="askText"></p>
+ <form method="dialog"><button value="cancel" class="secondary" autofocus>취소</button><button value="yes" id="yes" class="primary">확인</button></form>
+</dialog>
+</body>
+</html>

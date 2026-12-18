@@ -1,0 +1,96 @@
+body{max-width:1090px;padding-bottom:80px}
+button,select,summary{cursor:pointer}
+textarea,select,input:not([type=checkbox]){font:inherit;color:inherit;line-height:1.6;border:1px solid #b2c5bd;background:white;border-radius:4px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
+textarea{display:block;resize:vertical}
+input[type=checkbox]{accent-color:var(--jade);width:16px;height:16px}
+label{margin:15px 0 6px;font-size:14px}
+button{font-size:14px;font-weight:600;min-height:38px}
+button:disabled{cursor:wait;opacity:.65}
+.primary,.secondary{border-radius:4px;padding:8px 17px;line-height:1.55;border:1px solid var(--jade);color:var(--jade)}
+.primary{color:white;background:var(--jade)}
+.primary:not(:disabled):hover{color:white;background:#084438;text-decoration:none}
+.secondary:not(:disabled):hover{text-decoration:none;background:var(--mint)}
+.wide{display:block;width:100%;margin:21px 0 5px;padding:12px;font-size:16px}
+.top,.top-right,.pair,.pagehead,.editbar,.listbar,.metadata,.edit-tabs,#toolbar,.doc,.group,.tick,dialog form{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{padding:22px 0;border-bottom:2px solid var(--ink)}
+.wordmark{font-size:29px;gap:9px}
+.top-right{font-size:14px}.top-right a{text-decoration:none}
+h1,h2{margin:0;line-height:1.4;letter-spacing:-.05em}h1{font-size:30px}
+p{margin:5px 0;color:var(--muted)}
+#login{max-width:510px;margin:48px auto}
+.lockup{text-align:center;color:var(--jade);line-height:1}
+#login h1,#explain{text-align:center}
+#login h1{margin-top:12px}
+#explain{font-size:15px;margin:7px 0 20px}
+#unlock{max-width:360px;margin:auto}
+#loginMsg,#status.error{color:#913a1e}
+#loginMsg{margin:13px 0;line-height:1.6}
+.how,.hint{font-size:14px;color:#254840;background:#edf3ee;padding:16px 19px;border-left:3px solid var(--jade);line-height:1.7}
+.how ol{padding-left:20px;margin:8px 0 0}.how li+li{margin-top:4px}
+.how code{font-size:13px}
+.fine,small,#totals{font-size:13px;color:var(--muted)}
+.tick{justify-content:flex-start;gap:6px}
+#login button:not(.primary){font-weight:500;font-size:13px;color:var(--muted)}
+#status{z-index:8;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:92%;width:max-content;border:1px solid #b7ccc3;padding:12px 18px;background:#fff;box-shadow:0 5px 22px #11352a1c;color:var(--jade);font-size:15px;line-height:1.55;border-radius:6px}
+#status.error{border-color:#d8b5a7}
+.pagehead{padding:35px 0 25px}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:42px;border-top:1px solid var(--ink)}
+aside{top:14px}
+#find,#sub,#order,.metadata input,.metadata select{font-size:14px}
+#groups{border-bottom:1px solid var(--rule);padding:16px 0}
+.group{width:100%;padding:3px 8px;text-align:left;color:#475c56;border-radius:3px}
+.group[aria-pressed=true]{color:var(--jade);background:var(--mint)}
+.listbar{padding:11px 0;border-bottom:1px solid var(--ink)}
+#order{width:auto;padding:5px 8px;background:none;border-color:var(--rule)}
+#filters,.edit-tabs>div{display:flex;gap:20px;align-items:center}
+[data-state],[data-mode]{color:var(--muted);white-space:nowrap}
+[data-state][aria-pressed=true],[data-mode][aria-pressed=true]{color:var(--jade);box-shadow:inset 0 -2px var(--jade)}
+.doc{width:100%;padding:17px 1px;text-align:left;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.6}
+.doc small{display:block;font-weight:400;margin-bottom:4px;line-height:1.5;font-size:13px}
+.doc:not(:disabled):hover{text-decoration:none;background:#eff4ef}
+.badge{color:var(--muted);background:#edf0ed;font-size:12px;white-space:nowrap;padding:3px 8px;border-radius:4px;font-weight:600}
+.badge.live{color:var(--jade);background:#dbf0e2}
+#editor{max-width:840px;margin:auto}
+.editbar{position:sticky;top:0;padding:14px 0;border-bottom:1px solid var(--rule);z-index:3;background:var(--paper)}
+.metadata{justify-content:start;padding:24px 0 4px}.metadata>*{max-width:240px}
+#title{font-size:clamp(22px,3vw,30px);resize:none;font-weight:700;line-height:1.45;letter-spacing:-.04em;text-wrap:pretty;overflow:hidden;padding:8px 0;min-height:57px;background:none;border:0;word-break:normal}
+.edit-tabs{padding:10px 0 0;border-bottom:1px solid var(--rule)}
+#toolbar{justify-content:start;flex-wrap:wrap;gap:2px 6px;padding:6px 0}
+#toolbar button{font-size:13px;font-weight:500;min-height:32px;padding:2px 8px}
+#toolbar button:hover{background:var(--mint);text-decoration:none}
+textarea.sheet{min-height:47vh;font-size:17px;line-height:1.9;padding:20px;tab-size:4;word-break:normal}
+#writing .fine{margin-top:9px}
+#memo,#preview{padding-top:20px}.hint{margin:0 0 17px}
+summary{font-size:15px;font-weight:bold;color:var(--jade)}
+#notePreview{font-size:15px;border-bottom:1px solid var(--rule);margin-top:12px}
+#notePreview p,#rendered p{color:inherit}
+#rendered{min-height:40vh}
+#rendered h2{margin-top:10px}
+#memo textarea{min-height:260px}
+dialog{position:fixed;border:1px solid var(--rule);border-radius:8px;color:var(--ink);width:min(450px,92vw);padding:24px}
+dialog::backdrop{background:#0d211f73}
+dialog h2{font-size:22px}dialog p{margin:14px 0 23px}dialog form{justify-content:flex-end}
+@media(max-width:750px){
+ .layout{grid-template-columns:1fr;gap:7px}
+ aside{display:block;position:static}
+ #groups{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;padding:10px 0}
+ #groups button{gap:3px;font-size:13px}
+ #find,#sub,.metadata input,.metadata select{font-size:16px}
+ .top{padding:16px 0}.top-right{gap:12px}.top-right,.top-right button{font-size:12px}
+ .wordmark{font-size:23px;gap:6px}.wordmark img{width:20px}
+ #login{margin:32px auto}.pagehead{padding:22px 0 14px}
+ .pagehead h1{font-size:25px}.pagehead .pair{gap:9px}
+ .pagehead .pair button{font-size:13px}
+ #totals{font-size:12px}
+ #filters,.edit-tabs>div{gap:14px}.listbar{gap:0}#order{font-size:12px;max-width:124px}
+ .editbar{padding:9px 0}.editbar .pair{gap:7px}.editbar button{font-size:13px}
+ .primary,.secondary{padding:8px 11px}
+ .edit-tabs{flex-wrap:wrap;gap:3px}.edit-tabs small{font-size:12px}
+ .metadata{gap:6px;padding:15px 0 0}.metadata>*{max-width:calc(50% - 3px)}
+ .metadata input,.metadata select{padding:7px}
+ textarea.sheet{padding:12px;font-size:16px}
+ #toolbar{gap:0}#toolbar button{padding:2px 4px}.doc{gap:8px}.doc small{font-size:12px}
+ #status{bottom:5px;font-size:14px}
+}
+@media(max-width:410px){.top-right a{display:none}.pagehead{flex-wrap:wrap;gap:6px}.how{padding:12px}.editbar .badge{font-size:11px;padding:2px 5px}.editbar .pair button{padding:6px}.group{padding:3px}.wordmark{font-size:24px}}
+

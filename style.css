@@ -70,4 +70,6 @@ footer a:first-child{font:700 18px var(--serif);color:var(--ink)}
 @media(max-width:365px){body{padding:0 12px}nav button{font-size:12px}}
 @media(min-width:721px){#calToggle{display:none}}
 @media(max-height:650px){aside{position:static}}
+.mast{position:relative}.admin-link{display:inline-flex;align-items:center;gap:6px;position:absolute;right:0;font-size:14px;color:var(--muted);text-decoration:none;min-height:42px}
+@media(max-width:590px){.mast{justify-content:flex-start}.admin-link{font-size:13px;gap:4px}.wordmark{font-size:clamp(25px,7.8vw,33px)}}
 
