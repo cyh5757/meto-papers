@@ -1,4 +1,4 @@
-// All remote requests stay on the GitHub API. No demo credentials or public index.
+// Manuscript reads and writes go directly to the GitHub API.
 export const OWNER='cyh5757', REPO='meto-papers-studio';
 const repo='/repos/'+OWNER+'/'+REPO;
 export const categories={review:'AI 논문 리뷰',scratch:'From Scratch',labs:'연구실 논문 노트'};
@@ -66,7 +66,36 @@ export async function seal(key,text,context){
 }
 export async function unseal(key,packet,context){
  try{return dec.decode(await crypto.subtle.decrypt(params(toBytes(packet.iv),context),key,toBytes(packet.data)))}
- catch{fail('잠금을 풀 수 없습니다. 비밀번호를 확인하거나 이 기기를 다시 연결하세요.')}
+ catch{fail('임시본의 잠금을 풀 수 없습니다.')}
+}
+const url64=b=>to64(b).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const loginKey='meto.oauth.'+OWNER+'.'+REPO;
+const callback='https://cyh5757.github.io/meto-papers/admin.html';
+export async function authorizationURL(storage){
+ const state=url64(crypto.getRandomValues(new Uint8Array(32)));
+ const verifier=url64(crypto.getRandomValues(new Uint8Array(48)));
+ const digest=await crypto.subtle.digest('SHA-256',enc.encode(verifier));
+ const params=new URLSearchParams({
+   client_id:'Iv23li2fV9PJSl4Y36fq', redirect_uri:callback, state,
+   code_challenge:url64(new Uint8Array(digest)),code_challenge_method:'S256'
+ });
+ storage.setItem(loginKey,JSON.stringify({state,verifier,started:Date.now()}));
+ return 'https://github.com/login/oauth/authorize?'+params
+}
+export function oauthProof(storage,query){
+ const raw=storage.getItem(loginKey);
+ storage.removeItem(loginKey);
+ const proof=JSON.parse(raw||'null');
+ if(!proof||query.getAll('state').length!==1||query.get('state')!==proof.state||
+    !Number.isFinite(proof.started)||Date.now()<proof.started||Date.now()-proof.started>600000||
+    !/^[A-Za-z0-9_-]{64}$/.test(proof.verifier))fail('로그인 요청을 확인하지 못했습니다. 이 창에서 다시 시작해 주세요.');
+ if(query.has('error'))fail('GitHub 로그인이 취소되었습니다.');
+ const code=query.get('code');
+ if(query.getAll('code').length!==1||!/^[A-Za-z0-9_-]{10,128}$/.test(code))fail('GitHub 응답을 확인하지 못했습니다. 다시 로그인해 주세요.');
+ return new URLSearchParams({code,verifier:proof.verifier})
+}
+export function draftKey(value){
+ return crypto.subtle.importKey('raw',toBytes(value),'AES-GCM',false,['encrypt','decrypt'])
 }
 export function github(token){
  const ctrl=new AbortController();
@@ -80,7 +109,7 @@ export function github(token){
     body:body?JSON.stringify(body):undefined
    })
   }catch{fail('GitHub에 연결할 수 없습니다. 저장 중이었다면 목록을 새로 고쳐 반영 여부를 확인하세요.')}
-  if(res.status===401)fail('인증이 만료되었거나 토큰이 올바르지 않습니다. 다시 연결해 주세요.');
+  if(res.status===401)throw Object.assign(Error('GitHub 로그인이 만료되었습니다. 다시 로그인해 주세요.'),{expired:true});
   if(res.status===403||res.status===404)fail('원고 저장소에 접근할 수 없습니다. 대상 저장소와 Contents 읽기·쓰기 권한을 확인하세요.');
   if(res.status===409||res.status===422)fail('저장할 수 없습니다. 다른 기기에서 수정됐을 수 있습니다. 내 원고를 복사한 뒤 새로 열어 주세요.');
   if(!res.ok)fail('저장소 요청에 실패했습니다. 잠시 후 다시 시도하세요. ('+res.status+')');
@@ -95,9 +124,9 @@ export function github(token){
  };
  async function login(){
    const who=await request('/user');
-   if(who.login.toLowerCase()!==OWNER)fail('이 블로그 관리자의 계정만 연결할 수 있습니다.');
+   if(who.id!==66769377||who.type!=='User'||who.login.toLowerCase()!==OWNER)fail('이 블로그 관리자의 계정만 연결할 수 있습니다.');
    const info=await request(repo);
-   if(info.private!==true||info.full_name!==OWNER+'/'+REPO||info.permissions?.push===false)fail('원고 저장소가 비공개 상태이고 쓰기 권한이 있는지 확인하세요.')
+   if(info.id!==1501651889||info.owner?.id!==66769377||info.private!==true||info.full_name!==OWNER+'/'+REPO||info.permissions?.push===false)fail('원고 저장소가 비공개 상태이고 쓰기 권한이 있는지 확인하세요.')
  }
  async function snapshot(){
    const ref=await git('ref/heads/main'),head=shaOf(ref.object.sha);

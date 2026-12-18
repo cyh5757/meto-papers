@@ -5,56 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://api.github.com https://meto-papers-auth-cyh5757.metricflask64.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <title>관리자 로그인 | METO Papers</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=28e80b4b4dd3">
-<link rel="stylesheet" href="admin.css?v=28e80b4b4dd3">
-<script defer src="markdown-it.min.js?v=28e80b4b4dd3"></script>
-<script type="module" src="admin.js?v=28e80b4b4dd3"></script>
+<link rel="stylesheet" href="style.css?v=9beac1ceffc5">
+<link rel="stylesheet" href="admin.css?v=9beac1ceffc5">
+<script defer src="markdown-it.min.js?v=9beac1ceffc5"></script>
+<script type="module" src="admin.js?v=9beac1ceffc5"></script>
 </head>
 <body>
 <header class="top">
  <a class="wordmark" href="./"><img src="icon.svg" width="25" height="25" alt="">METO Papers</a>
- <div class="top-right"><a href="./" target="_blank" rel="noopener noreferrer">블로그 보기 ↗</a><button id="lock" hidden>로그아웃</button></div>
+ <div class="top-right"><a href="./" target="_blank" rel="noopener noreferrer">블로그 보기 ↗</a><button id="reauth" class="secondary" hidden>다시 로그인</button><button id="lock" hidden>로그아웃</button></div>
 </header>
 <noscript>관리자 편집기를 사용하려면 JavaScript를 켜 주세요.</noscript>
 <main>
 <section id="login" hidden>
  <div class="lockup"><svg viewBox="0 0 38 38" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 16h24v18H7zM12 16V11a7 7 0 0 1 14 0v5M19 23v5"/><circle cx="19" cy="23" r="1.5"/></svg></div>
  <h1>관리자 로그인</h1>
- <p id="explain"></p>
- <form id="connect" hidden autocomplete="off">
-  <div class="how">
-   <strong>처음 사용하는 기기에서 한 번만 연결하세요.</strong>
-   <ol>
-    <li><a id="getToken" target="_blank" rel="noopener noreferrer">GitHub에서 전용 토큰 만들기 ↗</a></li>
-    <li><b>Only select repositories</b>에서 <code>meto-papers-studio</code> 하나만 선택합니다.</li>
-    <li><b>Contents</b> 권한을 <b>Read and write</b>로 지정하고 <b>Generate token</b>을 누릅니다. 추가 권한은 필요 없습니다.</li>
-   </ol>
-  </div>
-  <label for="token">편집실 전용 토큰</label>
-  <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none" required>
-  <p class="fine">토큰은 GitHub API로만 전송합니다. 채팅이나 원고에는 넣지 마세요. 기본 유효 기간은 90일이며 만료되면 다시 연결합니다.</p>
-  <label class="tick"><input type="checkbox" id="remember" checked>내 기기에 암호화해 보관하기</label>
-  <div id="passFields">
-   <label for="pass1">이 브라우저에서 쓸 새 비밀번호</label>
-   <input id="pass1" type="password" minlength="12" autocomplete="new-password" placeholder="12자 이상, GitHub 비밀번호와 다르게" required>
-   <label for="pass2">비밀번호 확인</label>
-   <input id="pass2" type="password" autocomplete="new-password" required>
-  </div>
-  <p class="fine" id="deviceNote"></p>
-  <button class="primary wide" type="submit" id="start">연결하고 로그인</button>
-  <button id="cancelConnect" type="button" hidden>비밀번호로 돌아가기</button>
- </form>
- <form id="unlock" hidden>
-  <input type="text" name="username" value="cyh5757" autocomplete="username" hidden>
-  <label for="password">편집실 비밀번호</label>
-  <input type="password" id="password" required autocomplete="current-password">
-  <button class="primary wide" type="submit">로그인</button>
-  <div class="pair"><button id="replace" type="button">기기 다시 연결</button><button id="forget" type="button">이 기기 등록 해제</button></div>
- </form>
- <p id="loginMsg" role="alert"></p>
+ <p id="explain">블로그 소유자의 GitHub 계정으로 비공개 원고를 엽니다.</p>
+ <button class="primary wide" id="signIn" type="button">GitHub로 로그인</button>
+ <p id="loginMsg" role="alert" aria-live="polite"></p>
+ <p class="fine">글을 읽으러 오셨나요? <a href="./">블로그로 돌아가기</a></p>
 </section>
 <section id="library" hidden>
  <div class="pagehead">
@@ -111,6 +83,14 @@
 </section>
 <p id="status" role="alert" hidden></p>
 </main>
+<dialog id="restoreBox">
+ <h2>이전 편집기의 임시본 복원</h2>
+ <p>이 브라우저에 남은 임시본을 열려면 예전 편집실에서 정한 기기 비밀번호를 입력하세요. 건너뛰면 임시본은 그대로 보관됩니다.</p>
+ <form method="dialog">
+  <input type="password" id="legacyPass" aria-label="이전 기기 비밀번호" autocomplete="off">
+  <button value="cancel" class="secondary">건너뛰기</button><button value="restore" class="primary">복원</button>
+ </form>
+</dialog>
 <dialog id="confirmBox">
  <h2 id="askTitle"></h2><p id="askText"></p>
  <form method="dialog"><button value="cancel" class="secondary" autofocus>취소</button><button value="yes" id="yes" class="primary">확인</button></form>

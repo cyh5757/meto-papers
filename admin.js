@@ -1,7 +1,8 @@
-import {categories,topics,parseFile,serialize,fresh,github,passwordKey,randomSalt,seal,unseal,OWNER,REPO} from './studio.js?v=28e80b4b4dd3';
+import {categories,topics,parseFile,serialize,fresh,github,authorizationURL,oauthProof,draftKey,passwordKey,seal,unseal,OWNER,REPO} from './studio.js?v=9beac1ceffc5';
 
 const $=id=>document.getElementById(id), all=css=>[...document.querySelectorAll(css)];
-const vault='meto.editor.1.'+OWNER+'.'+REPO;
+const legacy='meto.editor.1.'+OWNER+'.'+REPO;
+const vault='meto.editor.2.'+OWNER+'.'+REPO;
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
 const switchView=id=>{
  for(const page of ['login','library','editor'])$(page).hidden=page!==id;
@@ -41,33 +42,40 @@ function readingLocal(k){
 }
 function cleanupLocal(k){try{localStorage.removeItem(k)}catch{}}
 function keepLocal(k,v){
- try{localStorage.setItem(k,JSON.stringify(v))}catch{throw Error('기기에 보관할 수 없습니다. 브라우저 저장 공간을 확인하거나 기기 보관을 꺼 주세요.')}
+ try{localStorage.setItem(k,JSON.stringify(v))}catch{throw Error('기기에 보관할 수 없습니다. 브라우저 저장 공간을 확인하세요.')}
 }
-function checkDevice(){
- const persistent=$('remember').checked;
- $('passFields').hidden=!persistent;
- for(const name of ['pass1','pass2'])$(name).required=persistent;
- $('deviceNote').textContent=persistent?'내 기기에서만 사용하세요. 다음부터 이 브라우저에서는 비밀번호로 로그인합니다.':'창을 닫거나 로그아웃하면 다시 토큰이 필요합니다. 작성 중인 내용은 기기에 임시 보관하지 않습니다.'
+function loginMessage(msg,progress=false){
+ $('loginMsg').textContent=msg;
+ $('loginMsg').classList.toggle('busy',progress)
 }
-function showLogin(connecting=false){
- const old=readingLocal(vault);
- $('connect').reset();$('unlock').reset();
- $('unlock').hidden=!old||connecting;$('connect').hidden=!$('unlock').hidden;
- $('cancelConnect').hidden=!old;
- $('explain').textContent=$('unlock').hidden?'이 블로그 소유자의 비공개 편집실에 연결합니다.':'등록한 이 기기에서 비공개 원고를 열어 보세요.';
- $('loginMsg').textContent='';checkDevice();switchView('login')
+async function signIn(){
+ if(busy)return;
+ setBusy(true);
+ try{
+   const url=await authorizationURL(sessionStorage);
+   if(dirty){
+     // Save a stable encrypted copy before leaving for GitHub. Never discard a failed backup.
+     epoch++;clearTimeout(cacheTimer);
+     keepLocal(vault+'.draft',await seal(sessionKey,JSON.stringify(current()),'draft'))
+   }
+   const changed=dirty;
+   dirty=false;
+   try{location.assign(url)}catch(e){dirty=changed;throw e}
+ }catch{
+   setBusy(false);
+   if(client)notify('기기 임시본을 보관하지 못했습니다. 작성한 내용을 복사한 뒤 다시 시도하세요.',true);
+   else loginMessage('로그인을 시작할 수 없습니다. 브라우저의 사이트 데이터 저장 설정을 확인하세요.')
+ }
 }
-$('remember').onchange=checkDevice;
-$('getToken').href='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'METO Papers '+new Date().toISOString().slice(0,10),target_name:OWNER,description:'Private paper editor only',expires_in:'90',contents:'write'});
-$('replace').onclick=()=>showLogin(true);
-$('cancelConnect').onclick=()=>showLogin(false);
-$('forget').onclick=async()=>{
- if(!await ask('이 기기 등록을 해제할까요?','이 브라우저의 암호화된 연결 정보와 기기 임시본을 지웁니다. 저장소의 원고는 유지됩니다. GitHub 토큰은 별도로 폐기할 수 있습니다.','등록 해제'))return;
- cleanupLocal(vault);cleanupLocal(vault+'.draft');showLogin()
-};
+$('signIn').onclick=signIn;
+$('reauth').onclick=signIn;
+function requestError(e){
+ if(e.expired)$('reauth').hidden=false;
+ notify(e.message,true)
+}
 function setBusy(v){
  busy=v;
- for(const el of all('#connect button,#unlock button,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
+ for(const el of all('#signIn,#reauth,#lock,#new,#refresh,#back,#save,#publish,#body,#notes,#title,#topic,#toolbar button'))el.disabled=v;
  $('group').disabled=v||!!doc?.sha
 }
 function queueBackup(){
@@ -88,7 +96,7 @@ async function resume(){
  const packet=readingLocal(vault+'.draft');
  if(!sessionKey||!packet)return;
  let old;
- try{old=JSON.parse(await unseal(sessionKey,packet,'draft'))}catch{return}
+ try{old=JSON.parse(await unseal(sessionKey,packet,'draft'))}catch{notify('이전 임시본의 잠금을 풀 수 없습니다.',true);return}
  if(!await ask('저장하지 않은 글이 있습니다', (old.title||'제목 없는 원고')+' — 이 브라우저의 임시본을 복원할까요? 취소하면 임시본만 지웁니다.','복원')){clearBackup();return}
  let conflict=false;
  if((rows.find(r=>r.path===old.path)?.sha||null)!==old.sha){
@@ -97,43 +105,73 @@ async function resume(){
  edit(old);markChanged();
  if(conflict)notify('원격 버전이 달라 새 비공개 원고로 복원했습니다.')
 }
-async function enter(ev){
- ev.preventDefault();if(busy)return;
- const initial=ev.target.id==='connect';
- let api=null;
- setBusy(true);$('loginMsg').textContent='편집실 연결을 확인하고 있습니다.';
+// Read only the salt required to recover legacy drafts. Never open an old credential.
+async function restorePreviousDraft(){
+ const packet=readingLocal(legacy+'.draft');
+ if(!packet){cleanupLocal(legacy);return}
+ const salt=readingLocal(legacy)?.salt;
+ if(!salt)return;
+ keepLocal(legacy,{salt});
+ if(readingLocal(vault+'.draft'))return;
+ const dialog=$('restoreBox');
+ dialog.returnValue='cancel';
+ const ok=await new Promise(resolve=>{
+   dialog.onclose=()=>resolve(dialog.returnValue==='restore');
+   dialog.showModal()
+ });
+ const field=$('legacyPass');
+ const password=field.value;field.value='';
+ if(!ok)return;
  try{
-   let token,key=null,packet=null;
-   if(initial){
-    token=$('token').value.trim();
-    if(!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token))throw Error('GitHub에서 만든 전용 세분화 토큰을 입력하세요.');
-    if($('remember').checked){
-     const pw=$('pass1').value;
-     if(pw.length<12||pw.trim().length<12||pw!==$('pass2').value)throw Error('12자 이상의 비밀번호를 두 번 똑같이 입력해 주세요.');
-     if(pw===token)throw Error('비밀번호는 토큰과 달라야 합니다.');
-     const salt=randomSalt();key=await passwordKey(pw,salt);
-     packet={salt,...await seal(key,token,'token')}
-    }
-   }else{
-    packet=readingLocal(vault);if(!packet)throw Error('이 기기를 다시 연결하세요.');
-    key=await passwordKey($('password').value,packet.salt);
-    token=await unseal(key,packet,'token')
-   }
-   api=github(token);token='';await api.login();
-   $('loginMsg').textContent='비공개 원고 목록을 불러오는 중입니다.';
-   const result=await api.snapshot();
-   if(initial&&packet){
-     const old=readingLocal(vault);
-     if(old&&readingLocal(vault+'.draft')&&!await ask('기기를 다시 연결할까요?','이전 비밀번호로 잠긴 기기 임시본을 지웁니다. 이미 저장한 원고는 유지됩니다.','다시 연결')){api.close();showLogin();return}
-     keepLocal(vault,packet);cleanupLocal(vault+'.draft')
-   }
-   sessionKey=key;client=api;rows=result.rows;
-   $('connect').reset();$('unlock').reset();$('loginMsg').textContent='';
-   lastTouch=Date.now();showLibrary();await resume()
- }catch(e){api?.close();$('loginMsg').textContent=e.message;$('password').value=''}
- finally{setBusy(false)}
+   const text=await unseal(await passwordKey(password,salt),packet,'draft');
+   JSON.parse(text);
+   keepLocal(vault+'.draft',await seal(sessionKey,text,'draft'));
+   cleanupLocal(legacy+'.draft');cleanupLocal(legacy)
+ }catch{notify('이전 임시본은 보관했습니다. 다음 로그인에서 기기 비밀번호를 다시 확인하세요.',true)}
 }
-$('connect').onsubmit=enter;$('unlock').onsubmit=enter;
+async function exchange(body){
+ let res,ticket;
+ try{
+   res=await fetch('https://meto-papers-auth-cyh5757.metricflask64.chatgpt.site/exchange',{
+     method:'POST',body,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
+     signal:AbortSignal.timeout(45000)
+   });
+   ticket=await res.json()
+ }catch{throw Error('로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.')}
+ if(!res.ok||!ticket?.access||!ticket?.draftKey){
+   const messages={
+     owner_only:'블로그 소유자만 관리자로 로그인할 수 있습니다.',
+     login_expired:'로그인 시간이 지났습니다. GitHub로 다시 로그인해 주세요.',
+     install_needed:'GitHub 앱에서 비공개 원고 저장소를 선택했는지 확인하세요.',
+     denied:'원고 저장소의 소유자, 공개 범위 또는 쓰기 권한을 확인하세요.'
+   };
+   throw Error(messages[ticket?.error]||'로그인을 완료할 수 없습니다. 잠시 뒤 다시 시도하세요.')
+ }
+ return ticket
+}
+async function startLogin(){
+ const query=new URLSearchParams(location.search);
+ if(location.search||location.hash)history.replaceState(null,'',location.pathname);
+ switchView('login');
+ if(!query.has('code')&&!query.has('error')&&!query.has('state'))return;
+ setBusy(true);loginMessage('GitHub 계정을 확인하고 있습니다.',true);
+ let api;
+ try{
+   const ticket=await exchange(oauthProof(sessionStorage,query));
+   const key=await draftKey(ticket.draftKey);
+   api=github(ticket.access);await api.login();
+   loginMessage('비공개 원고 목록을 불러오고 있습니다.',true);
+   const result=await api.snapshot();
+   sessionKey=key;client=api;rows=result.rows;
+   lastTouch=Date.now();showLibrary();
+   setTimeout(()=>{if(client===api)$('reauth').hidden=false},Math.max(1,ticket.expires-90)*1000)
+ }catch(e){
+   api?.close();client=null;sessionKey=null;rows=[];
+   loginMessage(e.message);return
+ }finally{setBusy(false)}
+ try{await restorePreviousDraft();await resume()}
+ catch{notify('이 브라우저에서 임시본을 열지 못했습니다. 저장한 원고는 목록에서 확인할 수 있습니다.',true)}
+}
 async function discard(){
  if(!dirty)return true;
  if(!await ask('수정한 내용을 버릴까요?','마지막으로 저장한 원고는 그대로 남지만 지금 수정한 내용은 사라집니다.','수정 취소'))return false;
@@ -197,12 +235,12 @@ $('find').oninput=updateList;$('order').onchange=updateList;$('sub').onchange=up
 $('refresh').onclick=async()=>{
  if(busy)return;setBusy(true);
  try{rows=(await client.snapshot()).rows;showLibrary();notify('최신 목록을 불러왔습니다.')}
- catch(e){notify(e.message,true)}finally{setBusy(false)}
+ catch(e){requestError(e)}finally{setBusy(false)}
 };
 async function openRow(row){
  if(busy)return;
  setBusy(true);notify('원고를 여는 중입니다.');
- try{edit(await client.read(row));notify()}catch(e){notify(e.message,true)}finally{setBusy(false)}
+ try{edit(await client.read(row));notify()}catch(e){requestError(e)}finally{setBusy(false)}
 }
 $('new').onclick=()=>{
  scrollPos=window.scrollY;
@@ -280,7 +318,7 @@ async function save(status){
   edit(saved.updated);editMode(before);window.scrollTo(0,position);
   $('savedState').textContent='저장됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   notify(publishChange?'저장했습니다. 자동 배포가 끝나면 블로그에 반영됩니다.':'비공개 원고를 저장했습니다.')
- }catch(e){notify(e.message,true)}
+ }catch(e){requestError(e)}
  finally{posting=false;setBusy(false)}
 }
 $('save').onclick=()=>save('private');$('publish').onclick=()=>save('public');
@@ -301,5 +339,5 @@ for(const b of all('[data-format]'))b.onclick=()=>{
 };
 if(window.top!==window.self||!window.isSecureContext){
  document.body.replaceChildren(make('p','보안 연결을 사용해 새 창에서 관리자 페이지를 열어 주세요.'))
-}else{showLogin()}
+}else{startLogin()}
 

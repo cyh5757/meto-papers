@@ -11,25 +11,27 @@ button:disabled{cursor:wait;opacity:.65}
 .primary:not(:disabled):hover{color:white;background:#084438;text-decoration:none}
 .secondary:not(:disabled):hover{text-decoration:none;background:var(--mint)}
 .wide{display:block;width:100%;margin:21px 0 5px;padding:12px;font-size:16px}
-.top,.top-right,.pair,.pagehead,.editbar,.listbar,.metadata,.edit-tabs,#toolbar,.doc,.group,.tick,dialog form{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top,.top-right,.pair,.pagehead,.editbar,.listbar,.metadata,.edit-tabs,#toolbar,.doc,.group,dialog form{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .top{padding:22px 0;border-bottom:2px solid var(--ink)}
 .wordmark{font-size:29px;gap:9px}
 .top-right{font-size:14px}.top-right a{text-decoration:none}
 h1,h2{margin:0;line-height:1.4;letter-spacing:-.05em}h1{font-size:30px}
 p{margin:5px 0;color:var(--muted)}
-#login{max-width:510px;margin:48px auto}
+#login{max-width:370px;margin:clamp(48px,12vh,140px) auto;text-align:center}
+#loginMsg:empty{display:none}
+#login .fine{margin-top:22px}
+#signIn{border-radius:6px}
+#restoreBox form{flex-wrap:wrap}
+#restoreBox input{flex:1 0 100%}
+#loginMsg.busy{color:var(--jade)}
 .lockup{text-align:center;color:var(--jade);line-height:1}
 #login h1,#explain{text-align:center}
 #login h1{margin-top:12px}
 #explain{font-size:15px;margin:7px 0 20px}
-#unlock{max-width:360px;margin:auto}
 #loginMsg,#status.error{color:#913a1e}
 #loginMsg{margin:13px 0;line-height:1.6}
-.how,.hint{font-size:14px;color:#254840;background:#edf3ee;padding:16px 19px;border-left:3px solid var(--jade);line-height:1.7}
-.how ol{padding-left:20px;margin:8px 0 0}.how li+li{margin-top:4px}
-.how code{font-size:13px}
+.hint{font-size:14px;color:#254840;background:#edf3ee;padding:16px 19px;border-left:3px solid var(--jade);line-height:1.7}
 .fine,small,#totals{font-size:13px;color:var(--muted)}
-.tick{justify-content:flex-start;gap:6px}
 #login button:not(.primary){font-weight:500;font-size:13px;color:var(--muted)}
 #status{z-index:8;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:92%;width:max-content;border:1px solid #b7ccc3;padding:12px 18px;background:#fff;box-shadow:0 5px 22px #11352a1c;color:var(--jade);font-size:15px;line-height:1.55;border-radius:6px}
 #status.error{border-color:#d8b5a7}
